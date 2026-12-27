@@ -1,0 +1,4 @@
+Date&Time,Date,Time,Symbol,Buy/Sell,Quantity,Price,Spread,Expiration,Strike,Call/Put,Commission,Fees
+,1/5/26,09:30:00,NQ,Buy,2,21000,Future,MAR 26,,,3,1.50
+,1/5/26,09:41:00,NQ,Sell,1,21004,Future,MAR 26,,,1.50,0.75
+,1/5/26,09:44:00,NQ,Sell,1,21009,Future,MAR 26,,,1.50,0.75

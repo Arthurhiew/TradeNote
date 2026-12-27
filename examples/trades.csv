@@ -1,0 +1,4 @@
+date,symbol,side,setup,qty,entry,exit,risk,notes,entryTime,exitTime,fees,multiplier,asset,tags,status
+2026-01-05,NQ,Long,Opening range,1,21000,21010,150,Illustrative long futures trade,09:30,09:45,4.50,20,Futures,Trend,Closed
+2026-01-05,QQQ,Short,ICT Fair Value Gap,10,505.10,506.10,20,Illustrative short ETF trade,10:10,10:42,1.00,1,Stock / ETF,Reversal,Closed
+2026-01-06,MNQ,Long,Opening range,1,21164,,55,Illustrative open position,09:47,,2.00,2,Futures,Patient,Open

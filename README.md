@@ -1,293 +1,226 @@
+# Trade Journal
 
-<h2 align="center">TradeNote</h2>
-<h4 align="center" style='margin-bottom:30px'>- Open Source Trading Journal -</h4>
+A personal trading journal with a calendar dashboard, trade review, strategy tracking, reports, screenshot notes and manual candle replay. This independent implementation uses the public TradeZella workflows as a reference. All sample trades and candles are synthetic.
 
+## Broker integrations · v1.1
 
-# The project
-### About
-There are numerous great and very powerful trading journals out there. However, I wanted to build a journal for traders who care about data security and privacy but also for individuals that need simplicity and flexibility.
+This release prioritizes USD stocks/ETFs and standard equity options on Robinhood and IBKR. It supports IBKR futures where the Flex contract multiplier is provided, but the example tests focus on stocks and options. Imports are strictly read-only: nothing places, modifies or cancels orders.
 
-By creating and sharing TradeNote as an open source project, I hope to help other days traders like myself store, discover and recollect trade patterns so they can become and remain consistent and profitable traders.
+### Upgrade an existing Pi deployment
 
-![dashboard](https://f003.backblazeb2.com/file/7ak-public/tradenote/TradeNote-Dashboard.png "Dashboard")
+1. Export a full JSON backup from Settings and keep it outside the Pi.
+2. Extract this release into the **same** Compose folder as your earlier release. Keep your existing private `.env` and Compose project name; do not replace the database volume.
+3. Run `docker compose up -d --build` from that folder. Existing manual accounts and trades remain available.
+4. Open Settings → Broker connections, or Import → Robinhood CSV / IBKR Flex CSV.
 
-### Project
-#### Contact
-For support or feedback, feel free to join our [Discord](https://discord.gg/ZbHekKYb85 "Discord"), or create an issue on this repository.
+### Interactive Brokers: one-time Flex setup
 
-Join the [emailing list](https://eleven.m-pages.com/tradenote "emailing list") to receive news about updates and new features.
+Use the official [Flex Web Service documentation](https://www.interactivebrokers.com/docs/web-api/flex-web-service/introduction) and [Trades field reference](https://ibkrguides.com/reportingreference/reportguide/tradesfq.htm).
 
-#### Upcoming features
-You can see upcoming features and project development on the [project page](https://github.com/orgs/Eleven-Trading/projects/1 "Project").
+In IBKR Client Portal:
 
-#### Built with
-TradeNote is a responsive website that runs on VueJs, JS and HTML and uses [Parse](https://parseplatform.org/ "Parse") for its backend.
+1. Go to Performance & Reports → Flex Queries. Create an **Activity Flex Query**, selecting only the **Trades** section and **Executions** level of detail.
+2. Choose CSV (comma separated), one header row, no totals, no section prefixes. Include account ID, currency, asset category, symbol, contract ID (Conid), execution date/time with seconds, buy/sell, quantity, trade price, multiplier, IB commission, commission currency, IB execution ID (or unique trade ID), open/close indicator, and level of detail. Include original trade ID if available for correction detection. See [synthetic example](examples/ibkr-flex.csv) for accepted headers. Date/time may be YYYYMMDD;HHMMSS or ISO-like with seconds.
+3. For initial history, select a date range that includes all opening executions, starting with no positions in the imported contracts. Export the CSV and import in the journal. Select a rolling report period (e.g. last 30 days) for automatic syncing afterwards. If offline longer than the report period, import missing days before resuming.
+4. Enable Flex Web Service and copy the reporting token and query ID into your Pi's existing private `.env` using a text editor:
 
-#### Coffee
-If you like this project, <font size="5">please 🌟 this repository</font> and don't hesitate to show me <s>the money</s> love ;)
-<p><a href='https://ko-fi.com/eleven70433' target='_blank'><img height='35' style='margin-top:20px;border:0px;height:46px;' src='https://az743702.vo.msecnd.net/cdn/kofi3.png?v=0' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a></p>
-
-<a href="https://star-history.com/#Eleven-Trading/TradeNote&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Eleven-Trading/TradeNote&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Eleven-Trading/TradeNote&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Eleven-Trading/TradeNote&type=Date" />
- </picture>
-</a>
-
-# TradeNote
-### Structure
-TradeNote is divided in 2 sections, each being an essential building block for becoming a consistent trading and managing your trading business.
-
-#### Analyze
-TradeNote offers a dashboard, daily view and calendar view so you can measure your progress. You can easily filter your trades by month or date range.
-
-
-#### Reflect
-With TradeNote you can keep a daily diary of your trading journey to work on your trader psychology as well as add annotated screenshots of interesting setups or your entries. You can also write your (yearly) playbook.
-
-### Trades, Assets and Brokers
-#### Supported trades
-TradeNote supports intraday and swing trades but keep in mind that the project arose from a personal need and as such is most widely used (and tested) for intraday stock trades (using TradeZero Broker).
-
-#### Supported Assets. 
-Depending on the broker and thanks to the contribution of the community, you can import and journal the following assets in TradeNote: Stocks, Futures, Options (only tested on single options) and Forex. 
-
-#### Supported Brokers
-Please look at the [brokers folder](https://github.com/Eleven-Trading/TradeNote/blob/main/brokers "brokers folder") to see the list of supported brokers and instructions for exporting and importing to TradeNote.
-
-You can contact me via [Discord](https://discord.gg/ZbHekKYb85 "Discord") if you wish to integrate your broker.
-
-Alternatively, you can use the [template](https://github.com/Eleven-Trading/TradeNote/blob/main/brokers/Template.csv "template") and adapt it to your export file.
-
-### Screenshots
-##### Dashboard
-![dashboard](https://f003.backblazeb2.com/file/7ak-public/tradenote/TradeNote-Dashboard.png "Dashboard")
-
-##### Daily Page
-On daily page you can see your trades per day. You can add tags and a note to each of you trades. Moreover, you can specify your satisfaction with the trade (for example if you followed or not your rules) with thumbs up or down. 
-
-![Add Trade Information](https://f003.backblazeb2.com/file/7ak-public/tradenote/Capture%20d%E2%80%99%C3%A9cran%202023-03-26%20%C3%A0%2015.04.03.png "Add Trade Information")
-![Daily Page](https://f003.backblazeb2.com/file/7ak-public/tradenote/Capture%20d%E2%80%99%C3%A9cran%202023-03-26%20%C3%A0%2015.05.34.png "Daily Page")
-
-##### Diary Page
-Besides notes for every trade, you can record things related to your every day trading, like feelings, moods and emotions or more technical related issues like patterns, in order to make important discoveries.  
-
-![Add Journal Entry](https://f003.backblazeb2.com/file/7ak-public/tradenote/Capture%20d%E2%80%99%C3%A9cran%202023-03-26%20%C3%A0%2015.08.41.png "Add Journal Entry")
-
-![Journal Page](https://f003.backblazeb2.com/file/7ak-public/tradenote/Capture%20d%E2%80%99%C3%A9cran%202023-03-26%20%C3%A0%2015.08.53.png "Journal Page")
-
-##### Add Screenshots
-Upload screenshots of you trades ("Entry" option) or simply an interesting setup you have identified ("Setup" option) and make annotations for further analysis.
-
-![Add Screenshot](https://f003.backblazeb2.com/file/7ak-public/tradenote/Capture%20d%E2%80%99%C3%A9cran%202023-03-26%20%C3%A0%2015.07.02.png "Add Screenshots")
-
-![Screenshots Page](https://f003.backblazeb2.com/file/7ak-public/tradenote/Capture%20d%E2%80%99%C3%A9cran%202023-03-26%20%C3%A0%2015.07.16.png "Screenshots Page")
-
-# Setup
-## Installation
-### ❗Important Notice ❗
-#### MongoDB
-TradeNote uses MongodDB as its database. Please make sure to follow MongoDB's recommendations and requirements before installing and running TradeNote with MongoDB. 
-
-For detailed information, please read MongdoDB's [production notes ](https://www.mongodb.com/docs/manual/administration/production-notes/#platform-support  "production notes").
-
-#### RaspberryPi
-Some users have experienced issues running MongoDB on a Raspberry Pi. At the time of writing, they managed to make it work using v4.4.8 of MongoDB rather than the latest version.
-
-#### Windows with Ubuntu VM
-MongoDB 5.0+ version is (currently) not compatible with Ubuntu VM on windows platform. Indeed, MongoDB 5.0+ needs a CPU that supports AVX, which seems like a known issue with latest version of MongoDB 5.0+ and Windows+Ubuntu VM. A workaround is to use MongoDB 4.4.18 (last known version that does not need AVX support) in the docker compose file. 
-
-#### Other issues
-Here is the list of the other, most common issues
-- Your server / computer cannot run MongoDB (see above).
-- Docker is not running on your server / computer.
-- The required ports are not open on your server / computer.
-- You are running an incompatible NodeJs or MongoDB version with Parse Server ([compatibility table](https://github.com/parse-community/parse-server#compatibility "compatibility table")).
-- You already have a MongoDB instance running which is interfering with the installation process.
-
-If you have any other issues, please visite the [Discord](https://discord.gg/ZbHekKYb85 "Discord") #installation channel and use the search bar to see if your issue has already been discussed. 
-
-
-### Docker Compose (recommended)
-#### Requirements
-- Docker
-- Docker Compose
-- Node 18.X
-
-#### Installation
-1. Download the docker compose.yml file
-2. Run `docker compose up -d`
-
-This will automatically setup the database (mongodDB) and the TradeNote app.
-
-You can then access the website on http://localhost:8080.
-
-If you cannot access the website, please refer to the importante notice above (and try changing the mongo version) or get support via [Discord](https://discord.gg/ZbHekKYb85 "Discord")
-
-### Docker
-#### Requirements
-- Docker
-- Node 18.X
-- MongoDB
-
-#### Installation
-You need to have a running MongoDB database. Please see their [Docker Hub](https://hub.docker.com/_/mongo "Docker Hub") for instructions.
-
-Then, run the TradeNote image with its environment variables.
-
+```dotenv
+IBKR_FLEX_TOKEN=YOUR_TOKEN
+IBKR_FLEX_QUERY_ID=YOUR_QUERY_ID
+IBKR_AUTO_SYNC=false
+IBKR_FIRST_REPORT_STARTS_FLAT=false
 ```
-docker run \
-    -e MONGO_URI=<mongo_uri> \
-    -e TRADENOTE_DATABASE=<tradenote_database>
-    -e APP_ID=<app_id> \
-    -e MASTER_KEY=<master_key> \
-    -e TRADENOTE_PORT=<tradenote_port> \
-    -p <tradenote_port>:<tradenote_port> \
-    --name tradenote_app \
-    -d eleventrading/tradenote
+
+Use real numeric values, not the placeholders. Do not send your token to anyone or commit it to GitHub. The server reads it from its private environment and makes outbound HTTPS requests only to IBKR's Flex service. The browser never receives the token. Docker administrators can inspect container environment variables, so protect server access. Tokens can expire; renew in Client Portal as needed.
+
+If the *first* rolling report genuinely starts flat, you may explicitly set `IBKR_FIRST_REPORT_STARTS_FLAT=true` instead of importing a historical file first. Otherwise leave it false. This guard applies to each new IBKR account.
+
+5. Rebuild/restart with `docker compose up -d --build`. Go to Settings → IBKR sync. Click Sync now, wait and click Refresh status. After success, click Reload journal and choose the new IBKR account in the account selector. Review against your broker's statement before enabling scheduled sync.
+6. Set `IBKR_AUTO_SYNC=true` and run `docker compose up -d --build` again to enable automatic collection. The server checks eligibility hourly and attempts synchronization approximately every 24 hours. It does not stream live trades. Flex report availability depends on IBKR's reporting cycle. A failed attempt is visible in sync status; you can retry manually after one minute.
+
+US stock and standard option contracts are grouped using contract IDs and executions with stable IDs. Partial exits remain part of the open trade until it is flat. The journal calculates P&L using moving average cost and fees, not tax-lot FIFO or broker tax statements. Only USD is supported, no currency conversion. Combined open/close rows, corrections and unsupported assets are rejected rather than guessed. For rebates or complex fee corrections reconcile manually. Multi-leg options are separate contracts/legs, not automatically grouped into spreads.
+
+### Robinhood: account activity CSV
+
+Use [Robinhood's official report export](https://robinhood.com/us/en/support/articles/finding-your-reports-and-statements/). Generate an Account activity report in Reports and statements, download CSV, and use Settings → Robinhood CSV. The parser supports one Robinhood brokerage account, stock buys/sells and standard 100-share options (BTO/STO/BTC/STC), plus zero-price expirations with identifiable contracts and quantities. It calculates fees from execution cash amounts. It rejects assignment, exercise, splits, unknown activity and inconsistent cash amounts for reconciliation; remove only clearly non-position-affecting unsupported rows after checking them. Known cash-only entries are reported as skipped. A report containing unsupported events is not partially saved. Robinhood futures and crypto are not included in its brokerage activity CSV.
+
+Select newest-first or oldest-first to match your export's actual row order. Export full completed days from the earliest opening positions onward. When adding reports, only already known executions may overlap past dates; new rows must have later activity dates. Robinhood CSV has no unique execution ID or exact fill timestamp: matching uses execution fields and identical-row occurrence counts, so incomplete/edited reports may require manual reconciliation. Same-day ordering and intraday metrics cannot be verified from date-only reports. Time-of-day/hold-time reports show unknown for these records. For original chronological ordering, refer to the broker history. Do not mix separate Robinhood accounts in one ledger. Unsupported exports and footer formats may need a cleaned copy; see [synthetic example](examples/robinhood-activity.csv).
+
+Robinhood **automatic synchronization is not implemented**. Robinhood's public crypto API is not a stocks/options API. An authorized data connection with stock and option execution access would be needed; this version does not use unofficial login automation or store your Robinhood password.
+
+### Data and verification
+
+Broker accounts are created separately from your manual accounts. Do not re-import the same fills using the generic importer. Broker-managed execution fields are locked in the editor; strategy, notes, targets, reviews and screenshots can still be edited. Ledger rebuilding retains annotations where trade boundaries remain unchanged. If a backfill/correction would change an existing boundary the import is blocked, so reconcile against a backup before changing historical records. Full JSON backup includes the broker execution ledger, but not private Flex credentials or sync logs. The 32 MB shared workspace limit still applies.
+
+Run `node scripts/test-brokers.mjs` and `node scripts/test-server.mjs` on Node 24. Synthetic tests cover fee calculations, partial stock exits, option transactions, expiration, duplicates, preserved notes, mock Flex polling and persistence. Real broker responses, browser UI and Docker on physical Pi require verification. No broker account was connected during development.
+
+## Raspberry Pi / Docker (shared journal)
+
+Use a single source tree on 64-bit Raspberry Pi OS (ARM64), Apple Silicon or an x86-64 Linux Docker host. No Pi-specific source or Node installation is needed. The Docker build uses Node 24 and its built-in SQLite module. A 32-bit ARMv7 build is not verified; use 64-bit Raspberry Pi OS where possible.
+
+On your Pi, check the architecture and Docker Compose installation:
+
+```sh
+uname -m
+getconf LONG_BIT
+docker info --format '{{.Architecture}}'
+docker compose version
+hostname -I
 ```
-- **MONGO_URI**: The MongoDB connection string, with tradenote database name and enforced access control ([explanation](https://www.mongodb.com/docs/manual/reference/connection-string/ "explanation")). You can use any MongoDB instance you like. If you are using Docker, you can use the default MongoDB instance. (example: mongodb://tradenote:tradenote@mongo:27017/tradenote?authSource=admin)
-- **TRADENOTE_DATABASE**: The TradeNote database name in the MongoDB (example: tradenote)
-- **APP_ID**: Set a random string as application ID, which will be used to connect to the backend (no spaces) (example: 12345).
-- **MASTER_KEY**: Set a random string as master key, which will be used to make root connections to the backend (no spaces) (example: 12345)
-- **TRADENOTE_PORT**: TradeNote port number, from which you wish to serve the website. (example: 8080)
 
-### Local installation (advanced)
-#### Docker
-If you want to run the latest version of TradeNote you can also build the image locally, directly from GitHub repository.
+Expected architecture is `aarch64` (64-bit); use the actual LAN IP from the last command. If the existing Pi is 32-bit, do not reinstall or change Homebridge just for this app until you have backed up that installation.
 
-1. Clone from github
-2. cd into TradeNote directory 
-3. Run
-    - For Docker Compose : Run `docker compose -f docker compose-local.yml up -d`
-    - For Docker: run `docker build -f docker/Dockerfile . -t tradenote:<tag>`
+1. Transfer this ZIP to the Pi and unzip it into a dedicated folder, separate from Homebridge. Enter the folder containing `compose.yaml`.
+2. Create your private config:
 
-#### Dev Mode
-1. Clone the project (Master or Beta branch)
-2. cd into your project
-3. Run `npm install`
-4. Run `APP_ID=xxx MASTER_KEY=xxx ANALYTICS_OFF="true" MONGO_USER=xxx MONGO_PASSWORD=xxx TRADENOTE_DATABASE=xxx MONGO_URL=xxx MONGO_PORT=xxx TRADENOTE_PORT=xxx NODE_ENV='dev' node index.mjs`
+   ```sh
+   cp .env.example .env
+   chmod 600 .env
+   openssl rand -hex 24
+   nano .env
+   ```
 
-## First Steps
-### Registering a User
-Start by registering a user. Visit `http://localhost:8080/register` to register a TradeNote user.
-- Use any (random) email and set a password.
-- Choose your broker and/or account timezone.
+   Set `JOURNAL_PASSWORD` to the generated value (keep this private). Set `JOURNAL_BIND_IP` to the Pi's current LAN IP (for example, 192.168.50.111). The default is loopback only. Leave `JOURNAL_PORT=4173` unless it is occupied.
+3. Build and launch:
 
-### Importing Trades
-#### Instructions
-Please make sure to follow the instructions in the [brokers folder](https://github.com/Eleven-Trading/TradeNote/blob/main/brokers "brokers folder") for exporting and importing trades. 
+   ```sh
+   docker compose up -d --build
+   docker compose ps
+   docker compose logs --tail=30 journal
+   ```
 
-Community members have also created custom scripts to convert export files to fit the template in [custom scripts](https://github.com/Eleven-Trading/TradeNote/blob/main/brokers/conversionScripts.md "custom scripts"). 
+4. Visit `http://192.168.50.111:4173` (substitute your Pi IP and configured port). The browser prompts for username `journal` and your chosen password. All devices using this URL share the same SQLite workspace. Reload before editing on another device: simultaneous edits are rejected instead of silently overwriting a newer revision.
 
+**Security:** This is a single-user home-network deployment. HTTP Basic authentication does not encrypt credentials or journal data over plain HTTP. Use it only on a trusted private network; do not forward the port to the Internet. For remote access or untrusted Wi-Fi, use a private VPN and appropriately configured HTTPS reverse proxy. Do not commit .env or personal data. The container runs without root privileges, and the app binds only to your selected Pi address. Homebridge and its ports/volumes are not changed.
 
-#### Swing trades
-❗Important Notice❗
-- Importing swing trades is currently in beta phase and being tested. Please use [Discord](https://discord.gg/ZbHekKYb85 "Discord") if you have questions or comments.
-- Importing swing trades is prone to P&L Discrepancy and it is therefore crucial to follow the instructions below.
+### Migrate existing trading journal
 
-##### Avoiding P&L Discrepancy
-To avoid open positions and/or P&L Discrepancy when importing swing trades, please make sure of the following. 
-1. Begin importing from a point in time where you were flat (no previous open positions). If you begin importing from a point in time where you had pre-existing positions, there is a chance the data will be incorrect as TradeNote doesn’t know about these existing positions. 
-2. Alternatively, before importing your file, if you know it contains execution(s) from an open position (and that you're closing or adding to), simply remove that/these execution(s).
+In the current browser or standalone edition, go to Settings → Full backup and save the JSON. In the Docker-hosted version, go to Settings → Restore, select that same JSON and confirm. This replaces the server workspace (including the sample accounts). Keep a separate backup; browser data is not transferred automatically.
 
-Example 1 (recommended)
-- You remember that on the 10th of August 2022 you did not have any open trades from before the 10th of August 2022
-- You import your trades between 10/08/22-30/11/2023.
-- From there, if you later decide to import trades before 10/08/22 they will likely be inaccurate and cause future discrepancies.
-- If you import trades in between the dates, for example on the 12/03/2023, it will say "already imported" (this is standard TradeNote behavior - you cannot import already imported dates)
-- If you import trades after 30/11/23 it will work.
-- The best is to start with a clean TradeNote database but it is not mandatory as long as you respect these steps.
+### Updates and persistence
 
-Example 2 (advanced)
-- You want to start your imports 10th of August 2022, but you know you have 1 open trade from before.
-- You want to import your trades between 10/08/22-30/11/2023 and you know that you closed the open trade on the 20th of August 2022. 
-- Edit your export file on the 20th of August 2022 by removing all executions related to closing the mentioned trade.
-- The reste of the process is the same as example 1.
+Copy updated source into that same folder, keeping .env and the same Compose project name. Then run:
 
-##### P&L Calculation and View
-When you have an open trade you will see "Open" in the time column on the daily page and "Closed" when the swing trade has been closed. Hover your mouse over the question mark to get information when the trade was opened and closed. 
+```sh
+docker compose up -d --build
+```
 
-P&L as well as partial close is calculated on the closing day.
+The named volume `journal-data` persists across rebuilds and container restarts. Do not use `docker compose down -v`, which deletes that database. For backups, use Settings → Full backup and save the file outside the Pi regularly. The backup includes all accounts, screenshots, candle sessions, strategies, and notes. This release does not schedule automatic off-device backups. To stop the app without losing data, use `docker compose down`.
 
-## Updating
-The following information is just for your convienance. We encourage you to make your own research on how to update running applications. 
+The server stores validated full snapshots (maximum 32 MB per request) in SQLite with revision checks. Reload after editing elsewhere. The included server integration test can be run on Node 24 with `node scripts/test-server.mjs`. Docker and physical Pi verification are still required on the target host.
 
-### Using Docker Compose
-1. Pull the latest Docker image: You can do this by running docker compose pull < service-name > in your terminal. This command will pull the latest image for the specified service from the Docker registry.
-2. Stop the running service: You can stop the running service with the command docker compose stop < service-name >. This will stop the service without removing it.
-3. Remove the existing container: You can remove the existing container with the command docker compose rm < service-name >. This will remove the stopped container.
-4. Start the service with the updated image: You can start the service with the updated image with the command docker compose up -d < service-name >. The -d flag runs the container in detached mode, which means it will run in the background.
-5. Verify the update: You can verify that the update was successful by checking the logs of the container with the command docker compose logs < service-name > or by checking the running service's behavior.
+## Open the app (standalone / browser storage mode)
 
-Remember to replace < service-name> with the name of your service as defined in your docker compose.yml file.
+Unzip the source archive. Open `index.html` directly in a recent desktop browser, keeping the `src` folder beside it. For regular use, run the local server below. It gives IndexedDB a consistent address for your journal. File-based storage varies by browser.
 
-This is a general process and may vary depending on the specifics of your application and your Docker Compose setup. Always make sure to test your changes in a safe environment before deploying them to production.
+From the folder containing `package.json`, using Node.js 18 or newer, run
 
-### Using Docker
-1. Pull the latest Docker image: You can do this by running docker pull < image-name >:< tag > in your terminal. This command will pull the latest version of the specified image from Docker Hub.
-2. Stop the running container: You can stop the running container with the command docker stop < container-id >. Replace < container-id > with the ID of the running container.
-3. Remove the existing container: You can remove the existing container with the command docker rm < container-id >. Replace < container-id > with the ID of the stopped container.
-4. Start a new container with the updated image: You can start a new container with the updated image with the command docker run < image-name >:< tag >. Replace < image-name > and < tag > with the name and tag of the updated image.
-5. Verify the update: You can verify that the update was successful by checking the logs of the container with the command docker logs < container-id > or by checking the running container's behavior.
+```sh
+npm start
+```
 
-Remember to replace < image-name >, < tag >, and < container-id > with the appropriate values for your application and Docker setup.
+Visit [http://127.0.0.1:4173](http://127.0.0.1:4173). Press Ctrl+C in Terminal to stop the server. No package installation, API keys, subscription or database service is required.
 
-This is a general process and may vary depending on the specifics of your application and your Docker setup. Always make sure to test your changes in a safe environment before deploying them to production.
+To build the single-file edition, run
 
+```sh
+npm run build
+```
 
+The build compiles the JavaScript syntax and embeds all scripts and CSS in `dist/Trade-Journal.html`. The static source and the standalone edition use the same journal format. **Export a full backup before changing address, file, browser, device or profile.** Each origin has its own browser storage.
 
-## TradeNote API (Experimental)
-TradeNote provides an API so that you can setup an auto import of your trades. Please note that this a very experimental feature AND unfortunately, I will  not be able to provide support on how to make a POST request. 
+## First session
 
-**POST /api/trades**
+1. Explore **Demo account**. Use the top-right account selector and switch to **My account** to start empty. Set the opening balance through **Settings → Manage accounts**.
+2. Select **Add trade** or press **N**. Enter a symbol and check the instrument and USD value per point. Change the time, size and price for each fill. Remove the exit row to leave the position open. Add another fill to scale in or out.
+3. In **Trades**, choose Day, Week or All. Open a row to edit, close, annotate, attach a screenshot, review the trade or replay it using a matching candle file.
+4. **Strategies** holds playbooks and rule checklists. **Notebook** holds personal notes, daily reviews and templates. **Progress tracker** compares each trading day to personal rules. **Reports** groups closed trades in ten ways.
+5. Use the dashboard sliders icon to choose widgets. Filter by date, symbol, instrument, side, outcome, tag, review state or strategy. The calendar arrows change the visible month. The date filter applies independently across journal views.
+6. Use **Settings → Full backup** regularly. Store the resulting JSON outside the repository. Restore replaces every account after confirmation. A CSV export carries trade records only.
 
-Base url: < your tradenote url >
+## Upload the source to GitHub
 
-The trades endpoint allows you to import trade executions directly to the database.
+Create an empty private repository. Upload the extracted files and folders with `index.html`, `package.json` and `README.md` at the repository root. The zip itself is just the delivery format.
 
-### Headers
-- "api-key" (string): your TradeNote API key from your settings page.
+Alternatively, open Terminal in the extracted folder and substitute your GitHub username and repository name below.
 
-### Request Body
-- "data" (array): contains all the executions, with same attributes and value format as the export file.
-- "selectedBroker" (string): your broker name (example: "tradeZero").
-- "uploadMfePrices" (bool): true or false if you want to upload MFE prices automatically. Requires you have added the Polygon API key.
+```sh
+git init -b main
+git add .gitignore .dockerignore .env.example Dockerfile compose.yaml README.md index.html package.json src scripts examples
+git commit -m "Add personal trading journal"
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+git push -u origin main
+```
 
-## Side note
-### Parse
-This project uses [Parse](https://github.com/parse-community "Parse") as its backend framework, for the following reasons: 
-1. Manage the authentication (flow)
-2. Parse is a great framework for all API communications with the mongo database
-3. Parse acts as the server so that TradeNote does not need to run any server on its own, making it faster and lighter. 
+In standalone mode, personal journal entries stay in the browser; in Docker mode, they live in the named SQLite volume. Keep private screenshots, broker exports and backup files outside the source folder. The example files are fictional. The repository includes a `.gitignore` for generated output and local data.
 
-### Viewing the database (optional)
-Additionally, if you want to view and manage the database, you can use [MongoDB Compass](https://github.com/parse-community "MongoDB Compass") or install and run the [Parse Dashboard](https://github.com/parse-community/parse-dashboard "Parse Dashboard").
+## Import trades
 
-### PostHog
-This projects uses [PostHog](https://github.com/PostHog/posthog "PostHog") as its product analytics suite to collect <u>anonymous</u> analytics about TradeNote installations and page views. This helps me better understand if and how people are using TradeNote and evaluate the outreach of my project. If you want to opt-out of this program, you can simply add `-e ANALYTICS_OFF=true` when running the docker image. 
+Use **Import trades**. Choose a destination account, select a CSV, review the preview and confirm. Make a backup before large imports. All formats use USD and one consistent wall-clock time zone. The parser accepts comma or tab separators, quoted fields and multiline notes.
 
+| Example | How the rows are interpreted |
+| --- | --- |
+| [trades.csv](examples/trades.csv) | One trade per row. Works with the earlier journal’s `date,symbol,side,setup,qty,entry,exit,risk,notes` layout. Extra fields are optional. |
+| [executions.csv](examples/executions.csv) | Individual buys and sells. The importer sorts by time, groups by contract and builds positions from flat to flat. It splits a reversal into a closing fill and a new opposite position, prorating fees. |
+| [history.csv](examples/history.csv) | Generic trade history. Select gross, already-net, or calculation from prices. Blank broker results use the fills. |
+| [candles.csv](examples/candles.csv) | Import in **Backtesting**, or use **Replay** on the sample NQ trade from January 5, 2026. |
 
-## Backup data
-### Persistent data
-During installation, mongoDB runs with persistent data. This way, if you restart or update your mongoDB container, your data will not be lost.
+### Import conventions
 
-### Backup mongoDB
-Additionally, you can, and should, backup your database. 
+- Native dates use `YYYY-MM-DD`. Time fields accept `HH:MM` or `HH:MM:SS`. Generic executions also accept `M/D/YY` as US month/day/year, with two-digit years interpreted as 20xx. Generic history uses `YYYY-MM-DD HH:MM:SS`.
+- Use `status=Open` with a blank exit for an open native trade. If a native CSV has a `fills` JSON field, it is authoritative. For a simple spreadsheet edit of the entry and exit columns, omit the fills column first. A full JSON backup retains images, sessions, and account-level information.
+- Supply a complete execution ledger starting from a flat position in one file. Each upload is grouped independently. Unmatched fills become open trades. An invalid execution stops the batch to avoid shifting all later positions. For the other layouts, the preview lists invalid records and imports valid rows only. Compare the counts before confirming.
+- Duplicate detection compares symbol, direction, asset, point value, first contract tag for futures or options, and execution timestamps, prices and sizes. Review possible duplicates before including them. Overlapping partial files may group differently.
+- Generic commission and fee fields are treated as costs regardless of sign. Swap is a signed cash flow. A gross reported result is adjusted by subtracting costs and adding swap. A net reported result is used directly. Clear the broker override in **Edit trade → Broker adjustments** to calculate from prices again.
+- Supported automatic point values include NQ 20, MNQ 2, ES 50 and MES 5. A stock or ETF such as QQQ defaults to 1. Options default to 100 per quoted point. Confirm adjusted contract values. Add a `Multiplier` column for other futures and FX when calculating from prices. A broker result can be recorded without a known multiplier but an accurate stop-based risk estimate still needs the correct point value. Currency conversion, broker-specific lot sizing and corporate actions are outside the model.
 
-For convenience, here is an example using [s3cmd](https://s3tools.org/s3cmd "s3cmd") for backing up your database. As this is not part of the TradeNote projet, I will unfortunately not be able to provide support on this part. But you will find more information about this on google and stackoverflow. 
-1. Install [s3cmd](https://s3tools.org/s3cmd "s3cmd")
-2. Configure the s3cfg config file
-3. Run the [bash file](https://github.com/Eleven-Trading/TradeNote/blob/main/backup-mongodb.sh "bash file") with the correct variables
+## Calculation reference
 
+The journal uses weighted average entry cost for open inventory. Exits realize the signed price difference multiplied by quantity and USD per point. Fees are per trade in the journal. Net results are rounded to cents. A partial position remains in Open positions until its final exit. Completed trades are grouped by exit date. The example NQ long from 21,000 to 21,010 with one contract and $4.50 total fees yields $195.50 net.
 
-# Contribute
-I'm a trader and recreational developer. My days are very packed but I will do my best to answer your questions and update the code when needed. As such, do not hesitate to contact me if you would like to contribute and help improve this project. Things to work on and improve:
-- Add support to other trading platforms
-- Currently, the code has only been tested for day trading and it would be interesting to add support for swing and multi-day trading
-- Improve front end layout and develop new ideas
-- And more...
+| Metric | Computation |
+| --- | --- |
+| Trade win rate | Winners divided by all closed trades, including flat trades |
+| Day win rate | Profitable days divided by days with closed trades |
+| Profit factor | Sum of winning results divided by absolute sum of losing results |
+| Average win/loss | Mean win divided by absolute mean loss |
+| Expectancy | Net result divided by closed trades |
+| R | Net USD divided by entered initial risk, or the distance from average entry to stop times total entry quantity and multiplier. Missing risk is excluded. |
+| Points | Direction-adjusted average exit minus average entry, before quantity, point value or fees |
+| Drawdown | Decline from the highest end-of-day cumulative result in the selected period, including a zero starting point |
 
-# License
-This project is open sourced under the GNU GPL v3 licence.
+The score estimates the six-metric public model. Profit factor contributes 25%, win/loss ratio and drawdown each 20%, win rate 15%, and recovery and consistency each 10%. The implementation interpolates the published bands, uses population deviation of daily results, and assigns a zero drawdown score to a decline from a zero peak. Private platform rounding and edge cases may differ. See `src/model.js`.
+
+## Replay
+
+Select **Backtesting → Try sample** or create a session with 2 to 100,000 OHLC bars. Use increasing exchange-local timestamps without timezone suffixes. The app sorts timestamps and rejects duplicates. When replaying a journal trade, provide data covering the entire trade. A purple marker shows an execution once its timestamp has been reached.
+
+Market orders fill at the visible close. One position can be held at a time. Stops and targets take effect on the next bar. A gap through a level fills at the open. If both levels are reached inside one bar, the stop takes precedence. The last candle closes any position. Round-trip fees apply per unit. Liquidity, slippage, intrabar sequencing and tick data are not simulated. Replay records and exports remain separate from live journal statistics.
+
+## Source map and limits
+
+| Path | Responsibility |
+| --- | --- |
+| `src/model.js` | Fills, P&L, series, filters and scoring |
+| `src/store.js` | IndexedDB or shared server snapshots, conflict detection, demo data, backup validation |
+| `src/import.js` and `src/executions.js` | CSV parsing, export, position grouping and broker history |
+| `src/dashboard.js` | Interactive SVG charts, calendar and widgets |
+| `src/trades.js` | Journal table, trade detail, entries and import preview |
+| `src/journal.js` | Notes, strategies, progress and reports |
+| `src/replay.js` | Candlestick chart and manual simulation engine |
+| `src/app.js`, `src/ui.js` and `src/styles.css` | Navigation, dialogs, display, themes and layout |
+| `scripts/` | Local/shared server, server test and offline bundler |
+
+This is a single-user app. In standalone mode, browser storage can be cleared or evicted. The app shows a warning if it has to work in memory. Large image collections and candle sessions increase save times because a full journal snapshot is stored on each change. Use a single active tab for edits. Reload on a concurrent save warning.
+
+The project contains original code. It has no TradeZella account integration, proprietary backend, hosted AI, licensed market feed, team sharing or cloud replication. IBKR Flex synchronization is optional in Docker mode. The replay tool is a manual simulator. TradeZella is a reference product and this project is unaffiliated.
+
+## Public references
+
+- [Dashboard and widgets](https://help.tradezella.com/en/articles/7118437-understanding-dashboard-widgets-and-stats)
+- [Performance score components](https://help.tradezella.com/en/articles/10305642-introducing-the-all-new-zella-score)
+- [Generic CSV formats](https://help.tradezella.com/en/articles/8239862-how-to-import-trades-from-unsupported-broker-into-tradezella-via-generic-csv-file-upload)
+- [CME equity index contract sizes](https://www.cmegroup.com/education/articles-and-reports/trading-micro-e-mini-options)
+
+## v1.2 upgrade
+Keep the same Compose project, journal-data volume, journal.sqlite and .env. Export a backup first. New optional variables are in .env.example. IBKR_SYNC_HOURS and ROBINHOOD_SYNC_HOURS accept 1–168 hours. Robinhood report sync requires an independently authorized HTTPS provider returning complete Robinhood activity CSV (text/csv), with a read-only bearer token. No such provider is bundled or verified; CSV import remains available. Reports must have consistent row ordering and complete history from a flat starting position. Credentials remain server-side in .env, not encrypted at rest. Do not commit .env. No private API or browser capture is used. Existing assignment/exercise and multi-leg limitations remain.

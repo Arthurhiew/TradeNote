@@ -1,0 +1,3 @@
+Open Time,Close Time,Symbol,Direction,Volume,Open Price,Close Price,P&L,Commission,Swap,Spread,Expiration,Strike,Call/Put,Currency
+2026-01-05 09:30:00,2026-01-05 09:45:00,NQ,Buy,1,21000,21010,200,4.50,0,Future,MAR 26,,,USD
+2026-01-06 10:32:00,2026-01-06 11:24:00,QQQ,Sell,25,510,508,50,1,0,Stock,,,,USD

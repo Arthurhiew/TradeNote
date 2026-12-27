@@ -1,0 +1,36 @@
+services:
+  journal:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${JOURNAL_BIND_IP:-127.0.0.1}:${JOURNAL_PORT:-4173}:4173"
+    environment:
+      IBKR_FLEX_TOKEN: "${IBKR_FLEX_TOKEN:-}"
+      IBKR_FLEX_QUERY_ID: "${IBKR_FLEX_QUERY_ID:-}"
+      IBKR_AUTO_SYNC: "${IBKR_AUTO_SYNC:-false}"
+      IBKR_FIRST_REPORT_STARTS_FLAT: "${IBKR_FIRST_REPORT_STARTS_FLAT:-false}"
+      IBKR_SYNC_HOURS: "${IBKR_SYNC_HOURS:-24}"
+      ROBINHOOD_REPORT_URL: "${ROBINHOOD_REPORT_URL:-}"
+      ROBINHOOD_REPORT_TOKEN: "${ROBINHOOD_REPORT_TOKEN:-}"
+      ROBINHOOD_AUTO_SYNC: "${ROBINHOOD_AUTO_SYNC:-false}"
+      ROBINHOOD_SYNC_HOURS: "${ROBINHOOD_SYNC_HOURS:-24}"
+      ROBINHOOD_REPORT_ORDER: "${ROBINHOOD_REPORT_ORDER:-newest}"
+      ROBINHOOD_FIRST_REPORT_STARTS_FLAT: "${ROBINHOOD_FIRST_REPORT_STARTS_FLAT:-false}"
+      JOURNAL_PASSWORD: "${JOURNAL_PASSWORD:?Set JOURNAL_PASSWORD in .env}"
+    volumes:
+      - journal-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  journal-data:
